@@ -103,9 +103,20 @@ export default function Footer({ home = true }) {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-lux flex flex-col gap-3 py-5 text-[0.75rem] text-[#a9b5c2] md:flex-row md:items-center md:justify-between">
+        <div className="container-lux grid gap-3 py-5 text-center text-[0.75rem] text-[#a9b5c2] md:grid-cols-[1fr_auto_1fr] md:items-center md:text-left">
           <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
-          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-1">
+          <p className="text-[0.9rem] text-[#c9d2dc] md:text-center">
+            Created by{' '}
+            <a
+              href="https://deenxconsultancy.com/"
+              target="_blank"
+              rel="noopener"
+              className="font-bold text-white underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-[#fdba8c]"
+            >
+              Deenx Consultancy
+            </a>
+          </p>
+          <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-5 gap-y-1 md:justify-end">
             <a href="/privacy-policy" className="hover:text-white">Privacy Policy</a>
             <a href="/terms-and-conditions" className="hover:text-white">Terms and Conditions</a>
           </nav>
