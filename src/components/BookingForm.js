@@ -2,71 +2,51 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Car,
-  CircleAlert,
-  CircleCheck,
-  Compass,
-  LoaderCircle,
-  MapPin,
-  Navigation,
-  Phone,
-  Plane,
-  Route,
-  User,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, Car, CircleAlert, CircleCheck, Compass, LoaderCircle, Mail, Phone, Plane, Route, User, Users } from 'lucide-react';
 import { vehicleOptions } from '@/data/fleet';
 import { site, whatsappLink } from '@/config/site';
 import { getAttribution, pushEvent, pushEventOnce } from '@/lib/tracking';
 import { WhatsAppIcon } from './ui/BrandIcons';
 
 const TABS = [
-  { id: 'taxi', label: 'Taxi Service', icon: Car, pickup: 'e.g. Srinagar', drop: 'e.g. Gulmarg' },
-  { id: 'airport', label: 'Airport Transfer', icon: Plane, pickup: 'Srinagar Airport (SXR)', drop: 'Your hotel / houseboat' },
-  { id: 'sightseeing', label: 'Sightseeing', icon: Compass, pickup: 'Your hotel in Srinagar', drop: 'Places to visit' },
-  { id: 'tour', label: 'Tour Cab', icon: Route, pickup: 'Trip start', drop: 'Trip end' },
+  { id: 'taxi', label: 'Taxi Service', icon: Car },
+  { id: 'airport', label: 'Airport Transfer', icon: Plane },
+  { id: 'sightseeing', label: 'Sightseeing', icon: Compass },
+  { id: 'tour', label: 'Tour Cab', icon: Route },
 ];
 
 const EMPTY = {
+  // Not shown as fields – only filled when a route/service button opens the popup.
   pickup: '',
   drop: '',
-  travelDate: '',
-  returnDate: '',
+  // Visible fields
+  name: '',
+  email: '',
+  phone: '',
   vehicle: '',
   passengers: '',
-  name: '',
-  phone: '',
   company: '', // honeypot
 };
 
-const STEP1 = ['pickup', 'drop', 'travelDate'];
-const FIELD_ORDER = ['pickup', 'drop', 'travelDate', 'returnDate', 'vehicle', 'passengers', 'name', 'phone'];
+/** Which fields each form shows, in order (also the error-focus order). */
+const HERO_FIELDS = ['name', 'email', 'phone'];
+const POPUP_FIELDS = ['name', 'phone', 'vehicle', 'passengers'];
+
 // Indian mobile: optional +91 / 91 / 0 prefix, then 10 digits starting 6-9.
 const IN_PHONE = /^(?:\+?91|0)?[6-9]\d{9}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const normalisePhone = (v) => v.replace(/[\s\-().]/g, '');
 
-function todayISO() {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 10);
-}
-
-function validate(v, needRoute = true) {
+function validate(v, fields) {
   const e = {};
-  if (needRoute && v.pickup.trim().length < 2) e.pickup = 'Enter pickup location';
-  if (needRoute && v.drop.trim().length < 2) e.drop = 'Enter drop location';
-  if (needRoute && !v.travelDate) e.travelDate = 'Choose travel date';
-  else if (v.travelDate && v.travelDate < todayISO()) e.travelDate = 'Date is in the past';
-  if (v.returnDate && v.travelDate && v.returnDate < v.travelDate) e.returnDate = 'Must be after travel date';
-  if (!v.vehicle) e.vehicle = 'Select a vehicle';
-  const p = Number(v.passengers);
-  if (!v.passengers || !Number.isInteger(p) || p < 1 || p > 60) e.passengers = '1–60';
-  if (v.name.trim().length < 2) e.name = 'Enter your full name';
-  if (!IN_PHONE.test(normalisePhone(v.phone))) e.phone = 'Enter a valid 10-digit mobile number';
+  if (fields.includes('name') && v.name.trim().length < 2) e.name = 'Enter your full name';
+  if (fields.includes('email') && !EMAIL.test(v.email.trim())) e.email = 'Enter a valid email address';
+  if (fields.includes('phone') && !IN_PHONE.test(normalisePhone(v.phone))) e.phone = 'Enter a valid 10-digit mobile number';
+  if (fields.includes('vehicle') && !v.vehicle) e.vehicle = 'Select a vehicle';
+  if (fields.includes('passengers')) {
+    const p = Number(v.passengers);
+    if (!v.passengers || !Number.isInteger(p) || p < 1 || p > 60) e.passengers = '1–60';
+  }
   return e;
 }
 
@@ -75,22 +55,21 @@ function whatsappSummary(v, service) {
     `Hi, I would like a car rental quote (${service}):`,
     v.pickup && `Pickup: ${v.pickup}`,
     v.drop && `Drop: ${v.drop}`,
-    v.travelDate && `Travel date: ${v.travelDate}${v.returnDate ? ` – Return: ${v.returnDate}` : ''}`,
     v.vehicle && `Vehicle: ${v.vehicle}`,
     v.passengers && `Passengers: ${v.passengers}`,
     v.name && `Name: ${v.name}`,
     v.phone && `Phone: ${v.phone}`,
+    v.email && `Email: ${v.email}`,
   ]
     .filter(Boolean)
     .join('\n');
 }
 
-function Field({ id, label, icon: Icon, error, optional, children }) {
+function Field({ id, label, icon: Icon, error, children }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-0.5 flex items-baseline justify-between text-[0.74rem] font-semibold text-ink">
+      <label htmlFor={id} className="mb-0.5 block text-[0.74rem] font-semibold text-ink">
         {label}
-        {optional && <span className="text-[0.7rem] font-normal text-muted">Optional</span>}
       </label>
       <div className="relative">
         <Icon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-accent" aria-hidden="true" />
@@ -106,13 +85,14 @@ function Field({ id, label, icon: Icon, error, optional, children }) {
 }
 
 /**
- * Quote form.
- * - Hero (default): service tabs + 2 steps (route first, then vehicle & contact).
- * - Modal (`singleStep`): every field at once, optionally prefilled via `initial`.
+ * Enquiry form.
+ * - Hero (default): service tabs + Name, Email, Phone.
+ * - Popup (`singleStep`): Name, Phone, Vehicle, Passengers; route/vehicle can be prefilled via `initial`.
+ * Only the fields a form shows (plus any prefilled route/service) are sent.
  */
 export default function BookingForm({ formId = 'hero', initial = {}, singleStep = false, onDone }) {
+  const fields = singleStep ? POPUP_FIELDS : HERO_FIELDS;
   const [tab, setTab] = useState(TABS[0]);
-  const [step, setStep] = useState(singleStep ? 2 : 1);
   const [values, setValues] = useState(() => ({
     ...EMPTY,
     ...(initial.pickup ? { pickup: initial.pickup } : {}),
@@ -121,7 +101,6 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
   }));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | submitting | success | error | unconfigured
-  const [minDate, setMinDate] = useState(undefined);
   const busy = useRef(false);
   const started = useRef(false);
   const formRef = useRef(null);
@@ -129,7 +108,6 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
   const fid = (name) => `${formId}-${name}`;
 
   useEffect(() => {
-    setMinDate(todayISO());
     getAttribution();
   }, []);
 
@@ -146,49 +124,46 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
     if (key === 'vehicle' && value) pushEvent('select_vehicle', { vehicle: value, click_location: `${formId}_form` });
   };
 
-  const focusFirst = (errs, keys) => {
-    const first = keys.find((k) => errs[k]);
-    if (first) formRef.current?.querySelector(`[name="${first}"]`)?.focus();
-  };
+  const serviceLabel = singleStep ? initial.service || 'Quote request' : tab.label;
 
   async function onSubmit(e) {
     e.preventDefault();
     if (busy.current || status === 'success') return;
-    const all = validate(values, !singleStep);
-
-    if (!singleStep && step === 1) {
-      const errs = Object.fromEntries(STEP1.filter((k) => all[k]).map((k) => [k, all[k]]));
-      setErrors(errs);
-      if (Object.keys(errs).length) return focusFirst(errs, STEP1);
-      setStep(2);
-      setTimeout(() => formRef.current?.querySelector('[name="vehicle"]')?.focus(), 50);
-      return;
-    }
-
+    const all = validate(values, fields);
     setErrors(all);
-    if (Object.keys(all).length) {
-      if (!singleStep && STEP1.some((k) => all[k])) setStep(1);
-      return focusFirst(all, singleStep ? ['name', 'phone', 'vehicle', 'passengers'] : FIELD_ORDER);
+    const first = fields.find((k) => all[k]);
+    if (first) {
+      formRef.current?.querySelector(`[name="${first}"]`)?.focus();
+      return;
     }
 
     busy.current = true;
     setStatus('submitting');
     const leadId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-    const service = singleStep ? initial.service || 'Quote request' : tab.label;
+    const service = serviceLabel;
     pushEvent('form_submit', { form_id: `${formId}_form`, service, vehicle: values.vehicle });
+
+    // Send only what this form collected (+ prefilled route/vehicle)
+    const payload = {
+      name: values.name.trim(),
+      phone: normalisePhone(values.phone),
+      ...(fields.includes('email') ? { email: values.email.trim() } : {}),
+      ...(values.vehicle ? { vehicle: values.vehicle } : {}),
+      ...(fields.includes('passengers') ? { passengers: values.passengers } : {}),
+      ...(values.pickup ? { pickup: values.pickup } : {}),
+      ...(values.drop ? { drop: values.drop } : {}),
+      company: values.company,
+      service,
+      leadId,
+      attribution: getAttribution(),
+      pageUrl: window.location.href,
+    };
 
     try {
       const res = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...values,
-          service,
-          phone: normalisePhone(values.phone),
-          leadId,
-          attribution: getAttribution(),
-          pageUrl: window.location.href,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -197,7 +172,7 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
         try {
           sessionStorage.setItem(
             'kcr_last_enquiry',
-            JSON.stringify({ name: values.name, phone: values.phone, pickup: values.pickup, drop: values.drop, travelDate: values.travelDate, vehicle: values.vehicle, passengers: values.passengers, service }),
+            JSON.stringify({ name: payload.name, phone: values.phone, email: payload.email, pickup: payload.pickup, drop: payload.drop, vehicle: payload.vehicle, passengers: payload.passengers, service }),
           );
         } catch {}
         // generate_lead fires once per lead, only after the endpoint accepted it.
@@ -233,7 +208,6 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
   const reset = () => {
     setValues(EMPTY);
     setErrors({});
-    setStep(singleStep ? 2 : 1);
     setStatus('idle');
   };
 
@@ -241,8 +215,6 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
     'aria-invalid': errors[k] ? 'true' : undefined,
     'aria-describedby': errors[k] ? `${fid(k)}-error` : undefined,
   });
-
-  const serviceLabel = singleStep ? initial.service || 'Quote request' : tab.label;
 
   if (status === 'success') {
     return (
@@ -266,20 +238,20 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
     );
   }
 
-  /* --- Field blocks (shared by both layouts) --- */
-  const pickupField = (
-    <Field id={fid('pickup')} label="Pickup Location" icon={MapPin} error={errors.pickup}>
-      <input id={fid('pickup')} name="pickup" className="field" placeholder={singleStep ? 'e.g. Srinagar' : tab.pickup} autoComplete="off" value={values.pickup} onChange={update('pickup')} {...err('pickup')} />
+  /* --- Fields --- */
+  const nameField = (
+    <Field id={fid('name')} label="Full Name" icon={User} error={errors.name}>
+      <input id={fid('name')} name="name" className="field" placeholder="Your name" autoComplete="name" value={values.name} onChange={update('name')} {...err('name')} />
     </Field>
   );
-  const dropField = (
-    <Field id={fid('drop')} label="Drop Location" icon={Navigation} error={errors.drop}>
-      <input id={fid('drop')} name="drop" className="field" placeholder={singleStep ? 'e.g. Gulmarg' : tab.drop} autoComplete="off" value={values.drop} onChange={update('drop')} {...err('drop')} />
+  const emailField = (
+    <Field id={fid('email')} label="Email" icon={Mail} error={errors.email}>
+      <input id={fid('email')} name="email" type="email" inputMode="email" className="field" placeholder="you@example.com" autoComplete="email" value={values.email} onChange={update('email')} {...err('email')} />
     </Field>
   );
-  const dateField = (
-    <Field id={fid('travelDate')} label="Travel Date" icon={CalendarDays} error={errors.travelDate}>
-      <input id={fid('travelDate')} name="travelDate" type="date" min={minDate} className="field pr-2" value={values.travelDate} onChange={update('travelDate')} {...err('travelDate')} />
+  const phoneField = (
+    <Field id={fid('phone')} label="Phone Number" icon={Phone} error={errors.phone}>
+      <input id={fid('phone')} name="phone" type="tel" inputMode="tel" className="field" placeholder="Mobile number" autoComplete="tel" value={values.phone} onChange={update('phone')} {...err('phone')} />
     </Field>
   );
   const vehicleField = (
@@ -299,23 +271,8 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
       <input id={fid('passengers')} name="passengers" type="number" inputMode="numeric" min="1" max="60" placeholder="2" className="field" value={values.passengers} onChange={update('passengers')} {...err('passengers')} />
     </Field>
   );
-  const returnField = (
-    <Field id={fid('returnDate')} label="Return Date" icon={CalendarDays} error={errors.returnDate} optional>
-      <input id={fid('returnDate')} name="returnDate" type="date" min={values.travelDate || minDate} className="field pr-2" value={values.returnDate} onChange={update('returnDate')} {...err('returnDate')} />
-    </Field>
-  );
-  const nameField = (
-    <Field id={fid('name')} label="Full Name" icon={User} error={errors.name}>
-      <input id={fid('name')} name="name" className="field" placeholder="Your name" autoComplete="name" value={values.name} onChange={update('name')} {...err('name')} />
-    </Field>
-  );
-  const phoneField = (
-    <Field id={fid('phone')} label="Phone Number" icon={Phone} error={errors.phone}>
-      <input id={fid('phone')} name="phone" type="tel" inputMode="tel" className="field" placeholder="Mobile number" autoComplete="tel" value={values.phone} onChange={update('phone')} {...err('phone')} />
-    </Field>
-  );
-  const submitButton = (label) => (
-    <button type="submit" disabled={status === 'submitting'} className="btn btn-accent min-h-[2.6rem] w-full disabled:cursor-wait disabled:opacity-80">
+  const submitButton = (label, className = 'w-full') => (
+    <button type="submit" disabled={status === 'submitting'} className={`btn btn-accent min-h-[2.6rem] disabled:cursor-wait disabled:opacity-80 ${className}`}>
       {status === 'submitting' ? (
         <>
           <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Sending…
@@ -341,10 +298,7 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => {
-                  setTab(t);
-                  if (t.id === 'airport' && !values.pickup) setValues((v) => ({ ...v, pickup: 'Srinagar Airport (SXR)' }));
-                }}
+                onClick={() => setTab(t)}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8rem] font-bold transition-colors ${
                   active ? 'bg-accent text-white shadow-[0_6px_16px_-8px_rgba(234,88,12,0.8)]' : 'bg-sand text-ink hover:bg-[#ebe4d8]'
                 }`}
@@ -365,35 +319,12 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
             {passengersField}
             <div className="col-span-2 pt-1">{submitButton('Send Enquiry')}</div>
           </div>
-        ) : step === 1 ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.85fr_auto] lg:items-start">
-            {pickupField}
-            {dropField}
-            {dateField}
-            <div className="sm:col-span-2 lg:col-span-1 lg:pt-[1.35rem]">
-              <button type="submit" className="btn btn-accent min-h-[2.6rem] w-full px-6 lg:w-auto">
-                Enquire Now <ArrowRight className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
         ) : (
-          <div>
-            <div className="mb-3 flex items-center justify-between gap-3 rounded-lg bg-cream px-3 py-2 text-[0.78rem] text-muted">
-              <span className="truncate">
-                <span className="font-semibold text-ink">{values.pickup}</span> → <span className="font-semibold text-ink">{values.drop}</span> · {values.travelDate}
-              </span>
-              <button type="button" onClick={() => setStep(1)} className="inline-flex shrink-0 items-center gap-1 font-semibold text-accent-text">
-                <ArrowLeft className="size-3.5" aria-hidden="true" /> Edit
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <div className="col-span-2 sm:col-span-1">{vehicleField}</div>
-              {passengersField}
-              {returnField}
-              <div className="col-span-2 sm:col-span-1">{nameField}</div>
-              <div className="col-span-2 sm:col-span-1">{phoneField}</div>
-              <div className="col-span-2 lg:col-span-2 lg:pt-[1.35rem]">{submitButton('Send Enquiry')}</div>
-            </div>
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-start">
+            {nameField}
+            {emailField}
+            {phoneField}
+            <div className="sm:col-span-3 lg:col-span-1 lg:pt-[1.35rem]">{submitButton('Enquire Now', 'w-full px-6 lg:w-auto')}</div>
           </div>
         )}
 
@@ -417,7 +348,7 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
         )}
         {status === 'unconfigured' && (
           <div className="mt-3 rounded-lg border border-orange-200 bg-accent-tint p-3 text-[0.82rem] text-ink" role="alert">
-            <p>Online enquiries aren&apos;t connected yet. Send these trip details to our team on WhatsApp:</p>
+            <p>Online enquiries aren&apos;t connected yet. Send these details to our team on WhatsApp:</p>
             <InlineWhatsApp message={whatsappSummary(values, serviceLabel)} label="Send on WhatsApp" location={`${formId}_form`} />
           </div>
         )}

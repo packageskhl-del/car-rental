@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CalendarDays, Car, CircleCheck, MapPin, Phone, PhoneCall, Route, Users } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Car, CircleCheck, Mail, MapPin, Phone, PhoneCall, Route, Users } from 'lucide-react';
 import { site, whatsappLink } from '@/config/site';
 import { CallLink } from './ui/Actions';
 import { WhatsAppIcon } from './ui/BrandIcons';
@@ -38,10 +38,11 @@ export default function ThankYouContent() {
     ? [
         (lead.pickup || lead.drop) && { icon: MapPin, label: 'Route', value: [lead.pickup, lead.drop].filter(Boolean).join(' → ') },
         lead.travelDate && { icon: CalendarDays, label: 'Travel date', value: formatDate(lead.travelDate) },
+        { icon: Mail, label: 'Email', value: lead.email },
         { icon: Car, label: 'Vehicle', value: lead.vehicle },
         { icon: Users, label: 'Passengers', value: lead.passengers },
         lead.service && lead.service !== 'Quote request' && { icon: Route, label: 'Service', value: lead.service },
-      ].filter(Boolean)
+      ].filter((r) => r && r.value)
     : [];
 
   return (

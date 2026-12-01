@@ -12,6 +12,7 @@ export const runtime = 'nodejs';
  */
 
 const IN_PHONE = /^(?:\+?91|0)?[6-9]\d{9}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ATTR_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'landing_page', 'referrer'];
 
 const clean = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -37,6 +38,7 @@ export async function POST(request) {
     vehicle: clean(body.vehicle, 60),
     passengers: Number.parseInt(body.passengers, 10) || 0,
     name: clean(body.name, 100),
+    email: clean(body.email, 120),
     phone: clean(body.phone, 20).replace(/[\s\-().]/g, ''),
     pageUrl: clean(body.pageUrl, 500),
     submittedAt: new Date().toISOString(),
@@ -46,8 +48,10 @@ export async function POST(request) {
   for (const k of ATTR_KEYS) attribution[k] = clean(body.attribution?.[k], 500);
   Object.assign(lead, attribution);
 
-  const missing = ['vehicle', 'name'].filter((k) => !lead[k]);
-  if (missing.length || lead.passengers < 1 || !IN_PHONE.test(lead.phone)) {
+  // Each form sends only its own fields: name + phone are always required, the rest is validated when present.
+  const missing = lead.name.length < 2 ? ['name'] : [];
+  const invalid = !IN_PHONE.test(lead.phone) || (lead.email && !EMAIL.test(lead.email)) || lead.passengers < 0 || lead.passengers > 60;
+  if (missing.length || invalid) {
     return NextResponse.json({ ok: false, code: 'VALIDATION', missing }, { status: 422 });
   }
 
