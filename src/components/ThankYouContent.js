@@ -31,13 +31,13 @@ export default function ThankYouContent() {
 
   const firstName = lead?.name?.trim().split(' ')[0];
   const waMessage = lead
-    ? `Hi, I just sent an enquiry on your website.\nName: ${lead.name}\nRoute: ${lead.pickup} → ${lead.drop}\nDate: ${lead.travelDate}\nVehicle: ${lead.vehicle}`
+    ? `Hi, I just sent an enquiry on your website.\nName: ${lead.name}\n${lead.pickup || lead.drop ? `Route: ${[lead.pickup, lead.drop].filter(Boolean).join(' → ')}\n` : ''}${lead.travelDate ? `Date: ${lead.travelDate}\n` : ''}Vehicle: ${lead.vehicle}`
     : undefined;
 
   const summary = lead
     ? [
-        { icon: MapPin, label: 'Route', value: `${lead.pickup} → ${lead.drop}` },
-        { icon: CalendarDays, label: 'Travel date', value: formatDate(lead.travelDate) },
+        (lead.pickup || lead.drop) && { icon: MapPin, label: 'Route', value: [lead.pickup, lead.drop].filter(Boolean).join(' → ') },
+        lead.travelDate && { icon: CalendarDays, label: 'Travel date', value: formatDate(lead.travelDate) },
         { icon: Car, label: 'Vehicle', value: lead.vehicle },
         { icon: Users, label: 'Passengers', value: lead.passengers },
         lead.service && lead.service !== 'Quote request' && { icon: Route, label: 'Service', value: lead.service },

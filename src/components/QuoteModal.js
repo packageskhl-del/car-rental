@@ -119,7 +119,7 @@ export default function QuoteModal() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="quote-modal-title"
-            className="modal-pop relative max-h-[calc(100dvh-1.25rem)] w-full overflow-y-auto rounded-2xl bg-white outline-none shadow-2xl sm:max-h-[92dvh] sm:max-w-2xl sm:rounded-3xl"
+            className="modal-pop relative max-h-[calc(100dvh-1.25rem)] w-full overflow-y-auto rounded-2xl bg-white outline-none shadow-2xl sm:max-h-[92dvh] sm:max-w-md sm:rounded-3xl"
           >
             {/* Header */}
             <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-white px-3.5 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">

@@ -46,7 +46,7 @@ export async function POST(request) {
   for (const k of ATTR_KEYS) attribution[k] = clean(body.attribution?.[k], 500);
   Object.assign(lead, attribution);
 
-  const missing = ['pickup', 'drop', 'travelDate', 'vehicle', 'name'].filter((k) => !lead[k]);
+  const missing = ['vehicle', 'name'].filter((k) => !lead[k]);
   if (missing.length || lead.passengers < 1 || !IN_PHONE.test(lead.phone)) {
     return NextResponse.json({ ok: false, code: 'VALIDATION', missing }, { status: 422 });
   }

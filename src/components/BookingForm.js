@@ -55,12 +55,12 @@ function todayISO() {
   return d.toISOString().slice(0, 10);
 }
 
-function validate(v) {
+function validate(v, needRoute = true) {
   const e = {};
-  if (v.pickup.trim().length < 2) e.pickup = 'Enter pickup location';
-  if (v.drop.trim().length < 2) e.drop = 'Enter drop location';
-  if (!v.travelDate) e.travelDate = 'Choose travel date';
-  else if (v.travelDate < todayISO()) e.travelDate = 'Date is in the past';
+  if (needRoute && v.pickup.trim().length < 2) e.pickup = 'Enter pickup location';
+  if (needRoute && v.drop.trim().length < 2) e.drop = 'Enter drop location';
+  if (needRoute && !v.travelDate) e.travelDate = 'Choose travel date';
+  else if (v.travelDate && v.travelDate < todayISO()) e.travelDate = 'Date is in the past';
   if (v.returnDate && v.travelDate && v.returnDate < v.travelDate) e.returnDate = 'Must be after travel date';
   if (!v.vehicle) e.vehicle = 'Select a vehicle';
   const p = Number(v.passengers);
@@ -73,9 +73,9 @@ function validate(v) {
 function whatsappSummary(v, service) {
   return [
     `Hi, I would like a car rental quote (${service}):`,
-    `Pickup: ${v.pickup}`,
-    `Drop: ${v.drop}`,
-    `Travel date: ${v.travelDate}${v.returnDate ? ` – Return: ${v.returnDate}` : ''}`,
+    v.pickup && `Pickup: ${v.pickup}`,
+    v.drop && `Drop: ${v.drop}`,
+    v.travelDate && `Travel date: ${v.travelDate}${v.returnDate ? ` – Return: ${v.returnDate}` : ''}`,
     v.vehicle && `Vehicle: ${v.vehicle}`,
     v.passengers && `Passengers: ${v.passengers}`,
     v.name && `Name: ${v.name}`,
@@ -154,7 +154,7 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
   async function onSubmit(e) {
     e.preventDefault();
     if (busy.current || status === 'success') return;
-    const all = validate(values);
+    const all = validate(values, !singleStep);
 
     if (!singleStep && step === 1) {
       const errs = Object.fromEntries(STEP1.filter((k) => all[k]).map((k) => [k, all[k]]));
@@ -168,7 +168,7 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
     setErrors(all);
     if (Object.keys(all).length) {
       if (!singleStep && STEP1.some((k) => all[k])) setStep(1);
-      return focusFirst(all, FIELD_ORDER);
+      return focusFirst(all, singleStep ? ['name', 'phone', 'vehicle', 'passengers'] : FIELD_ORDER);
     }
 
     busy.current = true;
@@ -359,14 +359,10 @@ export default function BookingForm({ formId = 'hero', initial = {}, singleStep 
       <form ref={formRef} onSubmit={onSubmit} onFocusCapture={onStart} noValidate className={`relative ${singleStep ? '' : 'mt-3'}`}>
         {singleStep ? (
           <div className="grid grid-cols-2 gap-x-2.5 gap-y-2.5 sm:gap-3">
-            {pickupField}
-            {dropField}
-            {dateField}
-            {returnField}
-            {vehicleField}
-            {passengersField}
             {nameField}
             {phoneField}
+            {vehicleField}
+            {passengersField}
             <div className="col-span-2 pt-1">{submitButton('Send Enquiry')}</div>
           </div>
         ) : step === 1 ? (

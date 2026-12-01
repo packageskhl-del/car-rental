@@ -38,7 +38,10 @@ function formatDate(iso) {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', weekday: 'short' });
 }
 
+const routeText = (l) => (l.pickup || l.drop ? [l.pickup, l.drop].filter(Boolean).join(' → ') : '');
+
 export async function sendEnquiryMail(lead) {
+  const route = routeText(lead);
   const to = process.env.ENQUIRY_TO || process.env.GMAIL_USER;
   const phone10 = lead.phone.replace(/^(?:\+?91|0)/, '');
   const waLink = `https://wa.me/91${phone10}`;
@@ -48,9 +51,9 @@ export async function sendEnquiryMail(lead) {
     ['Name', lead.name],
     ['Phone', lead.phone],
     ['Service', lead.service],
-    ['Pickup', lead.pickup],
-    ['Drop', lead.drop],
-    ['Travel date', formatDate(lead.travelDate)],
+    ['Pickup', lead.pickup || '—'],
+    ['Drop', lead.drop || '—'],
+    ['Travel date', formatDate(lead.travelDate) || '—'],
     ['Return date', formatDate(lead.returnDate) || '—'],
     ['Vehicle', lead.vehicle],
     ['Passengers', lead.passengers],
@@ -70,7 +73,7 @@ export async function sendEnquiryMail(lead) {
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden">
   <div style="background:#ea580c;color:#fff;padding:16px 20px">
     <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.9">New website enquiry</div>
-    <div style="font-size:20px;font-weight:700;margin-top:4px">${esc(lead.pickup)} → ${esc(lead.drop)}</div>
+    <div style="font-size:20px;font-weight:700;margin-top:4px">${esc(route || lead.vehicle)}</div>
   </div>
   <table style="width:100%;border-collapse:collapse">${rows.map(tr).join('')}</table>
   <div style="padding:16px 20px">
@@ -85,7 +88,7 @@ export async function sendEnquiryMail(lead) {
   await getTransporter().sendMail({
     from: `"Website Enquiry" <${process.env.GMAIL_USER}>`,
     to,
-    subject: `New Enquiry: ${lead.name} – ${lead.pickup} → ${lead.drop} (${formatDate(lead.travelDate)})`,
+    subject: `New Enquiry: ${lead.name} – ${route || lead.vehicle}${lead.travelDate ? ` (${formatDate(lead.travelDate)})` : ''}`,
     text,
     html,
   });
