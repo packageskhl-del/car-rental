@@ -28,12 +28,16 @@ export default function Footer({ home = true }) {
             transfers, sightseeing and tours across Kashmir.
           </p>
           <div className="mt-4 flex gap-2">
-            <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={social}>
-              <FacebookIcon />
-            </a>
-            <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={social}>
-              <InstagramIcon />
-            </a>
+            {site.social.facebook && (
+              <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={social}>
+                <FacebookIcon />
+              </a>
+            )}
+            {site.social.instagram && (
+              <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={social}>
+                <InstagramIcon />
+              </a>
+            )}
             <WhatsAppLink location="footer_icon" aria-label="WhatsApp" className={social}>
               <WhatsAppIcon className="size-4" />
             </WhatsAppLink>
@@ -65,11 +69,13 @@ export default function Footer({ home = true }) {
         </Col>
 
         <Col title="Contact Us">
-          <li>
-            <CallLink location="footer" className="flex gap-2.5 hover:text-white">
-              <Phone className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" /> {site.phone.display}
-            </CallLink>
-          </li>
+          {site.phones.map((p, i) => (
+            <li key={p.href}>
+              <CallLink href={p.href} location={`footer_phone_${i + 1}`} className="flex gap-2.5 hover:text-white">
+                <Phone className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" /> {p.display}
+              </CallLink>
+            </li>
+          ))}
           <li>
             <WhatsAppLink location="footer" className="flex gap-2.5 hover:text-white">
               <WhatsAppIcon className="mt-0.5 size-4 shrink-0 text-accent" /> WhatsApp {site.whatsapp.display}

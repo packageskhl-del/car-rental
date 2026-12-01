@@ -35,7 +35,7 @@ export function localBusinessSchema() {
       opens: '00:00',
       closes: '23:59',
     },
-    sameAs: [site.social.facebook, site.social.instagram, site.social.googleMaps],
+    sameAs: [site.social.facebook, site.social.instagram, site.social.googleMaps].filter(Boolean),
     ...(rating.verified
       ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: rating.value, reviewCount: rating.count, bestRating: 5 } }
       : {}),

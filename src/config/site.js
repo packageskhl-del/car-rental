@@ -1,12 +1,13 @@
 /**
- * Business details – copied from the live site https://kashmircarrentaltariff.com/
- * (contact page /kashmir-taxi-booking/). Edit here; every component reads from this file.
+ * Business details supplied by the owner (Kashmir Holiday Lab, owner: Umar Malik).
+ * Edit here; every component reads from this file.
  */
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://kashmircarrentaltariff.com').replace(/\/$/, '');
 
 export const site = {
-  name: 'Kashmir Car Rental Tariff',
+  name: 'Kashmir Holiday Lab',
+  owner: 'Umar Malik',
   shortName: 'Kashmir Car Rental',
   url: siteUrl,
   tagline: 'Private cabs with local drivers across Kashmir',
@@ -16,20 +17,27 @@ export const site = {
   logoUrl:
     `${siteUrl}/images/logo.avif`,
 
+  // Primary number – used for every Call button and WhatsApp.
   phone: {
-    display: '+91 88250 62819',
-    href: 'tel:+918825062819',
-    e164: '+918825062819',
+    display: '+91 70064 64948',
+    href: 'tel:+917006464948',
+    e164: '+917006464948',
   },
+  // All numbers shown on the landing page (footer / contact).
+  phones: [
+    { display: '+91 70064 64948', href: 'tel:+917006464948' },
+    { display: '+91 94694 47890', href: 'tel:+919469447890' },
+    { display: '+91 97977 29195', href: 'tel:+919797729195' },
+  ],
   whatsapp: {
-    display: '+91 88250 62819',
-    number: '918825062819',
+    display: '+91 70064 64948',
+    number: '917006464948',
     defaultMessage: "Hi, I'd like to enquire about a Kashmir taxi",
   },
-  emails: ['cabservicekashmir@gmail.com', 'info@kashmircarrentaltariff.com'],
+  // [0] general, [1] main contact address used in policies and schema
+  emails: ['holidays.khl@gmail.com', 'info@kashmirholidaylab.com'],
   address: {
-    // Verbatim from the existing contact page ("Maiik Building" as published there – please confirm spelling).
-    street: 'Maiik Building, S P. College Bund Rd, Barbar Shah, Kothi Bagh',
+    street: 'Noora Building, Red Cross Rd, Kothi Bagh',
     locality: 'Srinagar',
     region: 'Jammu and Kashmir',
     postalCode: '190001',
@@ -37,10 +45,11 @@ export const site = {
   },
   hours: 'Available 24x7',
   social: {
-    facebook: 'https://www.facebook.com/Kashmircarrentalss',
-    instagram: 'https://www.instagram.com/kashmircarrentaltariff/',
-    googleMaps: 'https://maps.google.com/?cid=181207168359911863',
-    googleReview: 'https://search.google.com/local/writereview?placeid=ChIJGxn80yiP4TgRt9HYpPXGgwI',
+    // Add Facebook / Instagram URLs here when available (empty = hidden).
+    facebook: '',
+    instagram: '',
+    googleMaps: 'https://g.page/r/Cd7_BXCqtdAUEBM',
+    googleReview: 'https://g.page/r/Cd7_BXCqtdAUEBM/review',
   },
 
   /**
