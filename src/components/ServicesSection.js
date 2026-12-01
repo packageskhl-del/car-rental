@@ -9,7 +9,7 @@ import { img } from '@/lib/images';
 export default function ServicesSection() {
   return (
     <section id="services" aria-labelledby="services-title" className="section relative isolate overflow-hidden bg-[linear-gradient(180deg,#fff1e6_0%,#fff8f2_60%,#ffffff_100%)]">
-      <div aria-hidden="true" className="absolute -top-32 -right-24 -z-10 size-[26rem] rounded-full bg-accent/15 blur-[100px]" />
+      <div aria-hidden="true" className="absolute -top-32 -right-24 -z-10 size-[34rem] rounded-full bg-[radial-gradient(closest-side,rgba(234,88,12,0.16),transparent)]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(rgba(234,88,12,0.10)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(180deg,#000,transparent_70%)]" />
       <div className="container-lux">
         <SectionHeading

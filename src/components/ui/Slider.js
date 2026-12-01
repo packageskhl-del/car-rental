@@ -13,19 +13,30 @@ export default function Slider({ children, label, slideClass = 'w-[85%] sm:w-[ca
   const [active, setActive] = useState(0);
   const [edges, setEdges] = useState({ start: true, end: false });
 
-  const update = useCallback(() => {
+  const frame = useRef(0);
+  const measure = useCallback(() => {
+    frame.current = 0;
     const el = track.current;
     if (!el) return;
     const first = el.children[0];
-    const step = first ? first.getBoundingClientRect().width + 16 : el.clientWidth;
-    setActive(Math.min(slides.length - 1, Math.round(el.scrollLeft / step)));
-    setEdges({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+    const step = first ? first.offsetWidth + 16 : el.clientWidth;
+    const next = Math.min(slides.length - 1, Math.round(el.scrollLeft / step));
+    const start = el.scrollLeft < 4;
+    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    setActive((a) => (a === next ? a : next));
+    setEdges((e) => (e.start === start && e.end === end ? e : { start, end }));
   }, [slides.length]);
+  const update = useCallback(() => {
+    if (!frame.current) frame.current = requestAnimationFrame(measure);
+  }, [measure]);
 
   useEffect(() => {
     update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
+    window.addEventListener('resize', update, { passive: true });
+    return () => {
+      window.removeEventListener('resize', update);
+      cancelAnimationFrame(frame.current);
+    };
   }, [update]);
 
   const goTo = (i) => {

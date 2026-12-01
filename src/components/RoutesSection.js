@@ -13,8 +13,8 @@ export default function RoutesSection() {
       {/* Background: mountain photo + navy wash + warm glow + dotted map grid */}
       <Image {...img('kashmir-meadow')} alt="" aria-hidden="true" sizes="100vw" quality={50} className="absolute inset-0 -z-30 h-full w-full object-cover opacity-45" />
       <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,rgba(15,23,42,0.92)_0%,rgba(15,23,42,0.78)_45%,rgba(15,23,42,0.95)_100%)]" />
-      <div aria-hidden="true" className="absolute -top-40 -right-32 -z-10 size-[34rem] rounded-full bg-accent/25 blur-[120px]" />
-      <div aria-hidden="true" className="absolute -bottom-48 -left-40 -z-10 size-[30rem] rounded-full bg-sky-400/15 blur-[120px]" />
+      <div aria-hidden="true" className="absolute -top-40 -right-32 -z-10 size-[44rem] rounded-full bg-[radial-gradient(closest-side,rgba(234,88,12,0.28),transparent)]" />
+      <div aria-hidden="true" className="absolute -bottom-48 -left-40 -z-10 size-[40rem] rounded-full bg-[radial-gradient(closest-side,rgba(56,189,248,0.16),transparent)]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,#000,transparent_85%)]" />
       <div className="container-lux">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
@@ -24,7 +24,7 @@ export default function RoutesSection() {
             title="Popular Kashmir taxi routes"
             
           />
-          <CallLink location="routes" className="btn w-fit shrink-0 border border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white hover:text-ink">
+          <CallLink location="routes" className="btn w-fit shrink-0 border border-white/25 bg-white/15 text-white hover:bg-white hover:text-ink">
             <Phone className="size-4 text-[#fdba8c]" aria-hidden="true" /> {site.phone.display}
           </CallLink>
         </div>

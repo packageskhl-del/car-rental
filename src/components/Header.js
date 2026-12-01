@@ -25,7 +25,7 @@ export default function Header() {
   }, [open]);
 
   return (
-    <header className={`sticky top-0 z-50 border-b bg-white/95 backdrop-blur transition-shadow ${scrolled ? 'border-line shadow-[0_4px_20px_-12px_rgba(16,29,43,0.25)]' : 'border-transparent'}`}>
+    <header className={`sticky top-0 z-50 border-b bg-white transition-shadow ${scrolled ? 'border-line shadow-[0_4px_20px_-12px_rgba(16,29,43,0.25)]' : 'border-transparent'}`}>
       <div className="container-lux flex h-16 items-center justify-between gap-6">
         <Logo priority />
 

@@ -15,8 +15,8 @@ export default function HeroSection() {
       className="relative isolate overflow-hidden bg-linear-to-br from-[#ffd3b3] via-[#ffe2cc] to-[#fff0e4]"
     >
       {/* Decorative colour – no background photo */}
-      <div aria-hidden="true" className="absolute -top-32 -right-32 -z-10 size-[32rem] rounded-full bg-accent/30 blur-3xl" />
-      <div aria-hidden="true" className="absolute -bottom-40 -left-40 -z-10 size-[28rem] rounded-full bg-[#ffb989]/50 blur-3xl" />
+      <div aria-hidden="true" className="absolute -top-32 -right-32 -z-10 size-[40rem] rounded-full bg-[radial-gradient(closest-side,rgba(234,88,12,0.28),transparent)]" />
+      <div aria-hidden="true" className="absolute -bottom-40 -left-40 -z-10 size-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(255,185,137,0.55),transparent)]" />
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 opacity-40 bg-[radial-gradient(#e7a274_1px,transparent_1px)] bg-size-[22px_22px] mask-[linear-gradient(to_bottom,black,transparent_85%)]"

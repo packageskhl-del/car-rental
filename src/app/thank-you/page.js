@@ -22,8 +22,8 @@ export default function ThankYouPage() {
         </div>
       </header>
       <main className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#fff1e6_0%,#fff8f2_55%,#ffffff_100%)] py-12 sm:py-16">
-        <div aria-hidden="true" className="absolute -top-32 -right-24 -z-10 size-[26rem] rounded-full bg-accent/15 blur-[100px]" />
-        <div aria-hidden="true" className="absolute -bottom-40 -left-32 -z-10 size-[24rem] rounded-full bg-green-400/10 blur-[100px]" />
+        <div aria-hidden="true" className="absolute -top-32 -right-24 -z-10 size-[34rem] rounded-full bg-[radial-gradient(closest-side,rgba(234,88,12,0.16),transparent)]" />
+        <div aria-hidden="true" className="absolute -bottom-40 -left-32 -z-10 size-[32rem] rounded-full bg-[radial-gradient(closest-side,rgba(74,222,128,0.12),transparent)]" />
         <ThankYouContent />
       </main>
       <Footer home={false} />

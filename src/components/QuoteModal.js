@@ -112,7 +112,7 @@ export default function QuoteModal() {
     <>
       {open && (
         <div className="fixed inset-0 z-80 flex items-center justify-center p-2.5 sm:p-4" role="presentation">
-          <div className="modal-fade absolute inset-0 bg-navy/60 backdrop-blur-sm" onClick={close} aria-hidden="true" />
+          <div className="modal-fade absolute inset-0 bg-navy/70" onClick={close} aria-hidden="true" />
           <div
             ref={panelRef}
             tabIndex={-1}
