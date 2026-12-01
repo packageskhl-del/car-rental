@@ -13,9 +13,9 @@ export const site = {
   tagline: 'Private cabs with local drivers across Kashmir',
   description:
     'Kashmir car rental with professional local drivers. Private taxis for Srinagar airport transfers, sightseeing and trips to Gulmarg, Pahalgam, Sonamarg and beyond.',
-  // Original logo on the existing website (used in structured data).
+  // Kashmir Holiday Lab logo (used in structured data).
   logoUrl:
-    `${siteUrl}/images/logo.avif`,
+    `${siteUrl}/images/kashmir-holiday-lab-logo.webp`,
 
   // Primary number – used for every Call button and WhatsApp.
   phone: {

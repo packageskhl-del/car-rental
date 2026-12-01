@@ -3,7 +3,7 @@
  * width/height are the real pixel sizes – needed by next/image to avoid layout shift.
  */
 const images = {
-  logo: { src: '/images/logo.avif', width: 360, height: 116 },
+  logo: { src: '/images/kashmir-holiday-lab-logo.webp', width: 329, height: 161 },
 
   // Large landscapes
   'kashmir-meadow': { src: '/images/download.webp', width: 1600, height: 900 },

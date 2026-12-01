@@ -3,7 +3,7 @@ import { site } from '@/config/site';
 import { img } from '@/lib/images';
 
 /**
- * Brand logo (public/images/logo.avif – has a white background).
+ * Brand logo (public/images/kashmir-holiday-lab-logo.webp).
  * `tone="light"` (dark backgrounds) places it on a white rounded plate so it stays legible.
  */
 export default function Logo({ className = '', tone = 'dark', href = '/', priority = false }) {
@@ -17,10 +17,10 @@ export default function Logo({ className = '', tone = 'dark', href = '/', priori
       <Image
         {...img('logo')}
         alt={`${site.name} logo`}
-        sizes="140px"
-        quality={90}
+        sizes="130px"
+        quality={75}
         {...(priority ? { preload: true } : {})}
-        className="h-10 w-auto sm:h-11"
+        className="h-12 w-auto sm:h-14"
       />
     </a>
   );
