@@ -66,7 +66,7 @@ export const reviews = [
   },
 ];
 
-const contactLine = `call or WhatsApp ${site.phone.display}, or email ${site.emails[1]}`;
+const contactLine = `call or WhatsApp ${site.phone.display}, or email ${site.emails[0]}`;
 
 export const faqs = [
   {

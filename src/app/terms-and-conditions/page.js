@@ -36,7 +36,7 @@ export default function Terms() {
       </p>
       <h2>Contact</h2>
       <p>
-        Questions about these terms: <a href={`mailto:${site.emails[1]}`}>{site.emails[1]}</a> or {site.phone.display}.
+        Questions about these terms: <a href={`mailto:${site.emails[0]}`}>{site.emails[0]}</a> or {site.phone.display}.
       </p>
     </LegalPage>
   );

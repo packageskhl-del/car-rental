@@ -47,7 +47,7 @@ export default function PrivacyPolicy() {
       <h2>Contact</h2>
       <p>
         For any questions about your data, or to ask us to delete it, contact us at{' '}
-        <a href={`mailto:${site.emails[1]}`}>{site.emails[1]}</a>, call {site.phone.display}, or write to us at{' '}
+        <a href={`mailto:${site.emails[0]}`}>{site.emails[0]}</a>, call {site.phone.display}, or write to us at{' '}
         {fullAddress}.
       </p>
     </LegalPage>

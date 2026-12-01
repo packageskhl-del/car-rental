@@ -34,8 +34,8 @@ export const site = {
     number: '917006464948',
     defaultMessage: "Hi, I'd like to enquire about a Kashmir taxi",
   },
-  // [0] general, [1] main contact address used in policies and schema
-  emails: ['holidays.khl@gmail.com', 'info@kashmirholidaylab.com'],
+  // Email shown everywhere on the site (footer, policies, FAQ, Google business data)
+  emails: ['packages.khl@gmail.com'],
   address: {
     street: 'Noora Building, Red Cross Rd, Kothi Bagh',
     locality: 'Srinagar',

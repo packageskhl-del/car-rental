@@ -16,7 +16,7 @@ export function localBusinessSchema() {
     image: `${site.url}/images/download.webp`,
     description: site.description,
     telephone: site.phone.e164,
-    email: site.emails[1],
+    email: site.emails[0],
     address: {
       '@type': 'PostalAddress',
       streetAddress: site.address.street,
