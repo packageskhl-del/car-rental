@@ -1,6 +1,6 @@
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
-import Analytics, { GTMNoScript } from '@/components/Analytics';
+import Analytics, { GTMHead, GTMNoScript } from '@/components/Analytics';
 import { site } from '@/config/site';
 
 const sans = Plus_Jakarta_Sans({
@@ -63,6 +63,9 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en-IN" className={sans.variable}>
+      <head>
+        <GTMHead />
+      </head>
       <body>
         <GTMNoScript />
         {children}
