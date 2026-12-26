@@ -25,7 +25,7 @@ export const site = {
   },
   // All numbers shown on the landing page (footer / contact).
   phones: [
-    { display: '+91 70064 64948', href: 'tel:+919320686618' },
+    { display: '+91 9320686618', href: 'tel:+919320686618' },
     { display: '+91 94694 47890', href: 'tel:+919469447890' },
     { display: '+91 97977 29195', href: 'tel:+919797729195' },
   ],
