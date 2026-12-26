@@ -19,19 +19,19 @@ export const site = {
 
   // Primary number – used for every Call button and WhatsApp.
   phone: {
-    display: '+91 70064 64948',
-    href: 'tel:+917006464948',
-    e164: '+917006464948',
+    display: '+91 9320686618',
+    href: 'tel:+919320686618',
+    e164: '+919320686618',
   },
   // All numbers shown on the landing page (footer / contact).
   phones: [
-    { display: '+91 70064 64948', href: 'tel:+917006464948' },
+    { display: '+91 70064 64948', href: 'tel:+919320686618' },
     { display: '+91 94694 47890', href: 'tel:+919469447890' },
     { display: '+91 97977 29195', href: 'tel:+919797729195' },
   ],
   whatsapp: {
-    display: '+91 70064 64948',
-    number: '917006464948',
+    display: '+91 9320686618',
+    number: '919320686618',
     defaultMessage: "Hi, I'd like to enquire about a Kashmir taxi",
   },
   // Email shown everywhere on the site (footer, policies, FAQ, Google business data)
